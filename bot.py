@@ -6,7 +6,17 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, BotCommand
 # ВСТАВЬТЕ СЮДА НОВЫЙ ТОКЕН ПОСЛЕ REVOKE
 TOKEN =os.environ["TELEGRAM_TOKEN"]
 
-bot = telebot.TeleBot(TOKEN)
+bot = telebot.TeleBot(TOKEN) 
+import os
+import threading
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+@app.route("/health")
+def health():
+    return "OK", 200
 
 bot.set_my_commands([
     BotCommand("start", "Запустить бота и открыть меню"),
@@ -326,5 +336,10 @@ def on_text(message):
         reply_markup=kb_main()
     )
 
+def run_bot():
+    bot.infinity_polling(timeout=10, long_polling_timeout=5)
+
 if __name__ == "__main__":
-    bot.infinity_polling()
+    threading.Thread(target=run_bot, daemon=True).start()
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
